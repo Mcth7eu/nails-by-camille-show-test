@@ -1,0 +1,946 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de bord | Nails by Camille</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .dashboard {
+            min-height: 100vh;
+            padding: 60px 25px;
+            background: var(--cream, #f8f5f0);
+        }
+
+        .dashboard-container {
+            max-width: 1100px;
+            margin: auto;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        .dashboard-header h1 {
+            color: #5b5047;
+            font-family: Georgia, serif;
+            font-weight: normal;
+        }
+
+        .dashboard-header p {
+            color: #887d72;
+        }
+
+        .dashboard-button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            background: #a88e76;
+            color: white;
+            cursor: pointer;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 20px;
+            margin-bottom: 45px;
+        }
+
+        .dashboard-card {
+            background: white;
+            padding: 28px;
+            border-radius: 14px;
+            box-shadow: 0 5px 20px rgba(0,0,0,.04);
+        }
+
+        .dashboard-card h2 {
+            color: #62574d;
+            font-size: 19px;
+            margin-top: 0;
+        }
+
+        .dashboard-card p {
+            color: #887d72;
+            line-height: 1.6;
+        }
+
+        .dashboard-message {
+            margin-top: 30px;
+            color: #887d72;
+        }
+
+        .dashboard-link {
+            display: inline-block;
+            margin-top: 10px;
+            color: #967b62;
+        }
+
+        .reservations-section {
+            margin-top: 35px;
+        }
+
+        .reservations-section h2 {
+            color: #5b5047;
+            font-family: Georgia, serif;
+            font-weight: normal;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .reservations-intro {
+            color: #887d72;
+            margin-bottom: 25px;
+        }
+
+        .reservation-list {
+            display: grid;
+            gap: 16px;
+        }
+
+        .reservation-item {
+            background: white;
+            border-radius: 12px;
+            padding: 22px;
+            box-shadow: 0 5px 20px rgba(0,0,0,.04);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .reservation-info h3 {
+            color: #62574d;
+            margin: 0 0 12px;
+            font-size: 18px;
+        }
+
+        .reservation-info p {
+            color: #887d72;
+            margin: 6px 0;
+            line-height: 1.5;
+        }
+
+        .reservation-status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status-confirmed {
+            background: #e8f3e9;
+            color: #356b43;
+        }
+
+        .status-cancelled {
+            background: #f8e9e7;
+            color: #a34238;
+        }
+
+        .cancel-button {
+            border: 1px solid #c58e83;
+            background: white;
+            color: #a34238;
+            padding: 10px 15px;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .cancel-button:hover {
+            background: #f8e9e7;
+        }
+
+        .cancel-button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .empty-reservations {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            color: #887d72;
+            text-align: center;
+        }
+
+        .reservation-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .reservation-toolbar select {
+            padding: 10px 14px;
+            border: 1px solid #d8cec3;
+            border-radius: 8px;
+            background: white;
+            color: #62574d;
+        }
+
+        .refresh-button {
+            padding: 10px 15px;
+            border: 1px solid #a88e76;
+            border-radius: 8px;
+            background: white;
+            color: #806950;
+            cursor: pointer;
+        }
+
+        #reservationMessage {
+            color: #887d72;
+            margin: 15px 0;
+        }
+
+        .reservation-editor {
+            width: 100%;
+            margin-top: 20px;
+            padding: 20px;
+            background: #faf8f5;
+            border: 1px solid #e5ddd4;
+            border-radius: 10px;
+        }
+
+        .reservation-editor h3 {
+            color: #62574d;
+            margin-top: 0;
+        }
+
+        .reservation-editor label {
+            display: block;
+            margin: 14px 0;
+            color: #62574d;
+        }
+
+        .reservation-editor input,
+        .reservation-editor select {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            margin-top: 7px;
+            padding: 11px;
+            border: 1px solid #d8cec3;
+            border-radius: 7px;
+            background: white;
+        }
+
+        .edit-price-preview {
+            color: #806950;
+            font-weight: 600;
+        }
+
+        .editor-actions,
+        .reservation-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .cancellation-reason {
+            width: 100%;
+            padding: 13px 16px;
+            background: #faf5f2;
+            border-left: 3px solid #c58e83;
+            border-radius: 5px;
+            color: #806950;
+            box-sizing: border-box;
+        }
+
+        @media (max-width: 600px) {
+            .dashboard {
+                padding: 35px 16px;
+            }
+
+            .reservation-item {
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<main class="dashboard">
+    <div class="dashboard-container">
+
+        <header class="dashboard-header">
+            <div>
+                <h1>Tableau de bord</h1>
+                <p id="welcomeMessage">Chargement de votre espace...</p>
+                <p id="roleMessage"></p>
+            </div>
+
+            <button class="dashboard-button" id="logoutButton">
+                Déconnexion
+            </button>
+        </header>
+
+        <section class="dashboard-grid">
+
+            <article class="dashboard-card">
+                <h2>Réservations</h2>
+                <p>Consulter et gérer les rendez-vous des clientes.</p>
+            </article>
+
+            <article class="dashboard-card">
+                <h2>Clientes</h2>
+                <p>Retrouver les comptes et les informations des clientes.</p>
+            </article>
+
+            <article class="dashboard-card">
+                <h2>Disponibilités</h2>
+                <p>Gérer les jours et les horaires de réservation.</p>
+            </article>
+
+            <article class="dashboard-card">
+                <h2>Prestations</h2>
+                <p>Modifier les services, les tarifs et les durées.</p>
+            </article>
+
+            <article class="dashboard-card">
+                <h2>Statistiques</h2>
+                <p>Consulter les chiffres et l'activité du salon.</p>
+            </article>
+
+            <article class="dashboard-card" id="adminCard" hidden>
+                <h2>Administration</h2>
+                <p>Gérer les accès et les autorisations du site.</p>
+            </article>
+
+        </section>
+
+
+<section class="gallery-management">
+    <h2>Gestion de la galerie</h2>
+
+    <p>Ajoutez ou supprimez les photos visibles sur le site.</p>
+
+    <div class="gallery-upload">
+        <input
+            type="file"
+            id="galleryFileInput"
+            accept="image/jpeg,image/png,image/webp"
+            multiple
+        >
+
+        <button class="dashboard-button" id="uploadGalleryButton">
+            Ajouter les photos
+        </button>
+    </div>
+
+    <p id="galleryMessage">Chargement des photos...</p>
+
+    <div class="gallery-images" id="galleryImages"></div>
+</section>
+
+        <section class="reservations-section">
+
+            <h2>Gestion des réservations</h2>
+
+            <p class="reservations-intro">
+                Retrouvez ici les rendez-vous enregistrés sur le site.
+            </p>
+
+            <div class="reservation-toolbar">
+
+                <select id="reservationFilter">
+                    <option value="all">Toutes les réservations</option>
+                    <option value="confirmed">Confirmées</option>
+                    <option value="cancelled">Annulées</option>
+                </select>
+
+                <button class="refresh-button" id="refreshReservations">
+                    Actualiser
+                </button>
+
+            </div>
+
+            <p id="reservationMessage">Chargement des réservations...</p>
+
+            <div class="reservation-list" id="reservationList"></div>
+
+        </section>
+
+        <p class="dashboard-message">
+            <a class="dashboard-link" href="index.html">
+                ← Retour au site
+            </a>
+        </p>
+
+    </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+
+    const db = window.supabaseClient;
+
+    const welcomeMessage = document.getElementById("welcomeMessage");
+    const roleMessage = document.getElementById("roleMessage");
+    const adminCard = document.getElementById("adminCard");
+    const reservationList = document.getElementById("reservationList");
+    const reservationMessage = document.getElementById("reservationMessage");
+    const reservationFilter = document.getElementById("reservationFilter");
+    const refreshButton = document.getElementById("refreshReservations");
+
+    if (!db) {
+        reservationMessage.textContent = "Supabase n'est pas chargé.";
+        return;
+    }
+
+    // CONNEXION ET RÔLE
+
+    const { data: userData, error: userError } = await db.auth.getUser();
+    const user = userData?.user;
+
+    if (userError || !user) {
+        window.location.href = "connexion.html";
+        return;
+    }
+
+    const { data: profile, error: profileError } = await db
+        .from("profiles")
+        .select("full_name, role")
+        .eq("id", user.id)
+        .single();
+
+    if (profileError || !profile || !["admin", "manager"].includes(profile.role)) {
+        window.location.href = "index.html";
+        return;
+    }
+
+    welcomeMessage.textContent =
+        "Bienvenue " + (profile.full_name || user.email);
+
+    roleMessage.textContent =
+        profile.role === "admin" ? "Administrateur" : "Manager";
+
+    if (profile.role === "admin") {
+        adminCard.hidden = false;
+    }
+
+    document.getElementById("logoutButton").addEventListener("click", logout);
+
+
+    // =====================================
+    // GESTION DE LA GALERIE
+    // =====================================
+
+    const galleryFileInput = document.getElementById("galleryFileInput");
+    const uploadGalleryButton = document.getElementById("uploadGalleryButton");
+    const galleryMessage = document.getElementById("galleryMessage");
+    const galleryImages = document.getElementById("galleryImages");
+
+    const galleryStorage = db.storage.from("gallery");
+
+    async function loadGallery() {
+        galleryMessage.textContent = "Chargement des photos...";
+        galleryImages.innerHTML = "";
+
+        const { data, error } = await galleryStorage.list("", {
+            limit: 100,
+            sortBy: { column: "created_at", order: "desc" }
+        });
+
+        if (error) {
+            galleryMessage.textContent = "Impossible de charger les photos.";
+            console.error(error);
+            return;
+        }
+
+        const files = (data || []).filter(file => file.id);
+
+        if (files.length === 0) {
+            galleryMessage.textContent = "Aucune photo dans la galerie.";
+            return;
+        }
+
+        galleryMessage.textContent = files.length + " photo(s) dans la galerie.";
+
+        files.forEach(file => {
+            const item = document.createElement("div");
+            item.className = "gallery-image-item";
+
+            const image = document.createElement("img");
+            image.src = galleryStorage.getPublicUrl(file.name).data.publicUrl;
+            image.alt = "Photo de la galerie";
+            image.loading = "lazy";
+
+            const deleteButton = document.createElement("button");
+            deleteButton.className = "cancel-button";
+            deleteButton.textContent = "Supprimer";
+            deleteButton.type = "button";
+
+            deleteButton.addEventListener("click", async () => {
+                if (!confirm("Supprimer définitivement cette photo ?")) return;
+
+                deleteButton.disabled = true;
+                deleteButton.textContent = "Suppression...";
+
+                const { error } = await galleryStorage.remove([file.name]);
+
+                if (error) {
+                    alert("Impossible de supprimer cette photo.");
+                    console.error(error);
+                    deleteButton.disabled = false;
+                    deleteButton.textContent = "Supprimer";
+                    return;
+                }
+
+                await loadGallery();
+            });
+
+            item.append(image, deleteButton);
+            galleryImages.appendChild(item);
+        });
+    }
+
+    uploadGalleryButton.addEventListener("click", async () => {
+        const files = Array.from(galleryFileInput.files || []);
+
+        if (files.length === 0) {
+            alert("Sélectionnez au moins une photo.");
+            return;
+        }
+
+        uploadGalleryButton.disabled = true;
+        uploadGalleryButton.textContent = "Envoi en cours...";
+
+        for (const file of files) {
+            if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+                alert("Format refusé : " + file.name);
+                continue;
+            }
+
+            if (file.size > 5 * 1024 * 1024) {
+                alert("Photo trop volumineuse (maximum 5 Mo) : " + file.name);
+                continue;
+            }
+
+            const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+            const path = Date.now() + "-" + Math.random().toString(36).slice(2) + "-" + safeName;
+
+            const { error } = await galleryStorage.upload(path, file, {
+                cacheControl: "3600",
+                upsert: false,
+                contentType: file.type
+            });
+
+            if (error) {
+                console.error(error);
+                alert("Erreur lors de l'envoi de : " + file.name);
+            }
+        }
+
+        galleryFileInput.value = "";
+        uploadGalleryButton.disabled = false;
+        uploadGalleryButton.textContent = "Ajouter les photos";
+
+        await loadGallery();
+    });
+
+    await loadGallery();
+
+
+    // DONNÉES
+
+    let reservations = [];
+    let services = [];
+
+    const { data: serviceData, error: serviceError } = await db
+        .from("services")
+        .select("id, name, price, duration")
+        .eq("active", true)
+        .order("sort_order");
+
+    if (serviceError) {
+        reservationMessage.textContent = "Impossible de charger les prestations.";
+        console.error(serviceError);
+        return;
+    }
+
+    services = serviceData || [];
+
+    // OUTILS
+
+    function formatDate(dateString) {
+        const [year, month, day] = dateString.split("-");
+
+        return new Date(
+            Number(year),
+            Number(month) - 1,
+            Number(day)
+        ).toLocaleDateString("fr-FR", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        });
+    }
+
+    function localDateString(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return `${year}-${month}-${day}`;
+    }
+
+    function createElement(tag, className, content) {
+        const element = document.createElement(tag);
+        if (className) element.className = className;
+        if (content !== undefined) element.textContent = content;
+        return element;
+    }
+
+    // FORMULAIRE DE MODIFICATION
+
+    function createEditForm(reservation) {
+        const editor = createElement("form", "reservation-editor");
+
+        editor.appendChild(
+            createElement("h3", "", "Modifier le rendez-vous")
+        );
+
+        const serviceLabel = createElement("label", "", "Prestation");
+        const serviceSelect = document.createElement("select");
+        serviceSelect.required = true;
+
+        services.forEach(service => {
+            const option = document.createElement("option");
+            option.value = service.id;
+            option.textContent =
+                `${service.name} — ${Number(service.price).toFixed(2)} €`;
+            option.selected = service.id === reservation.service_id;
+            serviceSelect.appendChild(option);
+        });
+
+        serviceLabel.appendChild(serviceSelect);
+        editor.appendChild(serviceLabel);
+
+        const dateLabel = createElement("label", "", "Nouvelle date");
+        const dateInput = document.createElement("input");
+        dateInput.type = "date";
+        dateInput.required = true;
+
+        const today = new Date();
+        const maximumDate = new Date();
+        maximumDate.setDate(maximumDate.getDate() + 30);
+
+        dateInput.min = localDateString(today);
+        dateInput.max = localDateString(maximumDate);
+        dateInput.value = reservation.appointment_date;
+
+        dateLabel.appendChild(dateInput);
+        editor.appendChild(dateLabel);
+
+        const timeLabel = createElement("label", "", "Nouvel horaire");
+        const timeSelect = document.createElement("select");
+        timeSelect.required = true;
+
+        const times = [
+            "09:00", "09:30", "10:00", "10:30",
+            "11:00", "11:30", "12:30", "13:00",
+            "13:30", "14:00", "14:30", "15:00",
+            "15:30", "16:00", "16:30"
+        ];
+
+        times.forEach(time => {
+            const option = document.createElement("option");
+            option.value = time;
+            option.textContent = time;
+            option.selected =
+                time === String(reservation.start_time).slice(0, 5);
+            timeSelect.appendChild(option);
+        });
+
+        timeLabel.appendChild(timeSelect);
+        editor.appendChild(timeLabel);
+
+        const preview = createElement("p", "edit-price-preview");
+        editor.appendChild(preview);
+
+        function updatePreview() {
+            const service = services.find(s => s.id === serviceSelect.value);
+            if (service) {
+                preview.textContent =
+                    `Nouveau prix : ${Number(service.price).toFixed(2)} € · ` +
+                    `Durée : ${service.duration} minutes`;
+            }
+        }
+
+        serviceSelect.addEventListener("change", updatePreview);
+        updatePreview();
+
+        const actions = createElement("div", "editor-actions");
+
+        const saveButton = createElement("button", "dashboard-button", "Enregistrer");
+        saveButton.type = "submit";
+
+        const closeButton = createElement("button", "refresh-button", "Fermer");
+        closeButton.type = "button";
+        closeButton.addEventListener("click", () => editor.remove());
+
+        actions.append(saveButton, closeButton);
+        editor.appendChild(actions);
+
+        editor.addEventListener("submit", async event => {
+            event.preventDefault();
+
+            saveButton.disabled = true;
+            saveButton.textContent = "Enregistrement...";
+
+            const { data, error } = await db.rpc(
+                "staff_update_reservation",
+                {
+                    p_reservation_id: reservation.id,
+                    p_service_id: serviceSelect.value,
+                    p_appointment_date: dateInput.value,
+                    p_start_time: timeSelect.value
+                }
+            );
+
+            if (error || data !== true) {
+                alert(
+                    "Impossible de modifier ce rendez-vous : " +
+                    (error?.message || "Vérifiez la date et l'horaire.")
+                );
+
+                saveButton.disabled = false;
+                saveButton.textContent = "Enregistrer";
+                return;
+            }
+
+            await loadReservations();
+        });
+
+        return editor;
+    }
+
+    // ANNULATION AVEC MOTIF
+
+    async function cancelReservation(reservation, button) {
+
+        const reason = prompt(
+            "Indiquez le motif de l'annulation de ce rendez-vous :"
+        );
+
+        if (reason === null) return;
+
+        if (!reason.trim()) {
+            alert("Le motif d'annulation est obligatoire.");
+            return;
+        }
+
+        if (!confirm("Confirmer l'annulation de ce rendez-vous ?")) {
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = "Annulation...";
+
+        const { data, error } = await db.rpc(
+            "cancel_reservation",
+            {
+                p_reservation_id: reservation.id,
+                p_cancellation_reason: reason.trim()
+            }
+        );
+
+        if (error || data !== true) {
+            console.error(error);
+
+            alert(
+                "Impossible d'annuler : " +
+                (error?.message || "Erreur inconnue.")
+            );
+
+            button.disabled = false;
+            button.textContent = "Annuler le rendez-vous";
+            return;
+        }
+
+        await loadReservations();
+    }
+
+    // AFFICHAGE
+
+    function renderReservations() {
+        reservationList.innerHTML = "";
+
+        const filter = reservationFilter.value;
+
+        const filtered = reservations.filter(reservation =>
+            filter === "all" || reservation.status === filter
+        );
+
+        if (filtered.length === 0) {
+            reservationList.appendChild(
+                createElement(
+                    "div",
+                    "empty-reservations",
+                    "Aucune réservation dans cette catégorie."
+                )
+            );
+            return;
+        }
+
+        filtered.forEach(reservation => {
+
+            const item = createElement("article", "reservation-item");
+            const info = createElement("div", "reservation-info");
+
+            info.append(
+                createElement("h3", "", reservation.customer_name),
+                createElement("p", "", "E-mail : " + reservation.customer_email),
+                createElement("p", "", "Prestation : " + reservation.service_name),
+                createElement("p", "", "Date : " + formatDate(reservation.appointment_date)),
+                createElement("p", "", "Heure : " + String(reservation.start_time).slice(0, 5)),
+                createElement("p", "", "Durée : " + reservation.duration_minutes + " minutes"),
+                createElement("p", "", "Prix : " + Number(reservation.price).toFixed(2) + " €")
+            );
+
+            const status = createElement(
+                "span",
+                "reservation-status " +
+                (reservation.status === "confirmed"
+                    ? "status-confirmed"
+                    : "status-cancelled"),
+                reservation.status === "confirmed" ? "Confirmée" : "Annulée"
+            );
+
+            info.appendChild(status);
+            item.appendChild(info);
+
+            if (reservation.notes) {
+                item.appendChild(
+                    createElement("p", "", "Note : " + reservation.notes)
+                );
+            }
+
+            if (
+                reservation.status === "cancelled" &&
+                reservation.cancellation_reason
+            ) {
+                item.appendChild(
+                    createElement(
+                        "p",
+                        "cancellation-reason",
+                        "Motif de l'annulation : " +
+                        reservation.cancellation_reason
+                    )
+                );
+            }
+
+            if (reservation.status === "confirmed") {
+
+                const actions = createElement("div", "reservation-actions");
+
+                const editButton = createElement(
+                    "button",
+                    "refresh-button",
+                    "Modifier"
+                );
+
+                editButton.type = "button";
+                editButton.addEventListener("click", () => {
+                    const existing = item.querySelector(".reservation-editor");
+
+                    if (existing) {
+                        existing.remove();
+                    } else {
+                        item.appendChild(createEditForm(reservation));
+                    }
+                });
+
+                const cancelButton = createElement(
+                    "button",
+                    "cancel-button",
+                    "Annuler le rendez-vous"
+                );
+
+                cancelButton.type = "button";
+
+                cancelButton.addEventListener("click", () =>
+                    cancelReservation(reservation, cancelButton)
+                );
+
+                actions.append(editButton, cancelButton);
+                item.appendChild(actions);
+            }
+
+            reservationList.appendChild(item);
+        });
+    }
+
+    // CHARGEMENT SUPABASE
+
+    async function loadReservations() {
+        reservationMessage.textContent = "Chargement des réservations...";
+        reservationList.innerHTML = "";
+        refreshButton.disabled = true;
+
+        const { data, error } = await db
+            .from("reservations")
+            .select(`
+                id,
+                customer_name,
+                customer_email,
+                service_id,
+                service_name,
+                price,
+                appointment_date,
+                start_time,
+                duration_minutes,
+                notes,
+                status,
+                cancellation_reason
+            `)
+            .order("appointment_date", { ascending: false })
+            .order("start_time", { ascending: false });
+
+        refreshButton.disabled = false;
+
+        if (error) {
+            console.error(error);
+            reservationMessage.textContent =
+                "Impossible de récupérer les réservations.";
+            return;
+        }
+
+        reservations = data || [];
+
+        reservationMessage.textContent =
+            reservations.length +
+            (reservations.length > 1
+                ? " réservations enregistrées."
+                : " réservation enregistrée.");
+
+        renderReservations();
+    }
+
+    reservationFilter.addEventListener("change", renderReservations);
+    refreshButton.addEventListener("click", loadReservations);
+
+    await loadReservations();
+
+});
+</script>
+
+</body>
+</html>

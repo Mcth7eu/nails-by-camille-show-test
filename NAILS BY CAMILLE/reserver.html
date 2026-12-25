@@ -1,0 +1,159 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Réserver | Nails by Camille</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header class="header">
+    <a href="index.html" class="logo">
+        <img src="assets/images/logo.png" alt="Nails by Camille">
+    </a>
+
+    <nav class="navigation">
+        <a href="index.html">Accueil</a>
+        <a href="prestations.html">Prestations</a>
+        <a href="galerie.html">Galerie</a>
+        <a href="apropos.html">À propos</a>
+        <a href="mes-rendez-vous.html" id="appointmentsLink">Mes rendez-vous</a>
+    </nav>
+
+    <a href="connexion.html" id="accountLink">Mon compte</a>
+    <a href="reserver.html" class="header-button">Prendre rendez-vous</a>
+</header>
+
+<main>
+
+    <section class="booking-heading">
+        <p class="section-label">VOTRE MOMENT BEAUTÉ</p>
+        <h1>Prendre rendez-vous</h1>
+        <p>
+            Choisissez votre prestation, puis trouvez le créneau
+            qui vous convient.
+        </p>
+
+        <div id="connectionIndicator" class="connection-indicator">
+            Vérification de votre connexion...
+        </div>
+    </section>
+
+    <section class="reservation-container">
+
+        <div id="bookingConfirmation" hidden>
+            <h2>Votre rendez-vous est confirmé !</h2>
+            <p id="confirmationDetails"></p>
+        </div>
+
+        <div class="reservation-step">
+            <span class="step-number">01</span>
+            <div>
+                <h2>Choisissez votre prestation</h2>
+                <p>Sélectionnez le soin que vous souhaitez réaliser.</p>
+            </div>
+        </div>
+
+        <div class="reservation-service">
+            <label for="service">Prestation</label>
+            <select id="service">
+                <option value="">Choisir une prestation</option>
+            </select>
+        </div>
+
+        <div class="reservation-divider"></div>
+
+        <div class="reservation-step">
+            <span class="step-number">02</span>
+            <div>
+                <h2>Choisissez votre créneau</h2>
+                <p>Consultez les disponibilités de la semaine.</p>
+            </div>
+        </div>
+
+        <div class="calendar-navigation">
+            <button type="button" id="previousWeek" aria-label="Semaine précédente">←</button>
+            <h3 id="calendarTitle">Cette semaine</h3>
+            <button type="button" id="nextWeek" aria-label="Semaine suivante">→</button>
+        </div>
+
+        <div class="calendar-wrapper">
+            <div id="calendar" class="calendar"></div>
+        </div>
+
+        <p class="calendar-legend">
+            <span class="legend-dot available"></span> Créneau disponible
+            <span class="legend-dot unavailable"></span> Indisponible
+            <span class="legend-dot selected"></span> Votre choix
+        </p>
+
+        <p id="selectedSlot" class="selected-slot">
+            Aucun créneau sélectionné.
+        </p>
+
+        <div class="reservation-divider"></div>
+
+        <div class="reservation-step">
+            <span class="step-number">03</span>
+            <div>
+                <h2>Vos coordonnées</h2>
+                <p>Pour pouvoir vous contacter et confirmer votre rendez-vous.</p>
+            </div>
+        </div>
+
+        <form id="reservationForm" class="reservation-form">
+
+            <div class="form-row">
+                <div>
+                    <label for="firstName">Prénom *</label>
+                    <input type="text" id="firstName" required placeholder="Votre prénom">
+                </div>
+
+                <div>
+                    <label for="lastName">Nom</label>
+                    <input type="text" id="lastName" placeholder="Votre nom">
+                </div>
+            </div>
+
+            <div>
+                <label for="email">Adresse e-mail *</label>
+                <input type="email" id="email" required placeholder="exemple@email.com">
+            </div>
+
+            <div>
+                <label for="notes">Informations complémentaires (facultatif)</label>
+                <textarea id="notes" rows="4" placeholder="Informations en plus ou idée de poses"></textarea>
+            </div>
+
+            <div class="reservation-policy">
+                <p><strong>À savoir :</strong></p>
+                <p>Le règlement s'effectue sur place.</p>
+                <p>Une réservation peut être annulée jusqu'à 24 heures avant le rendez-vous.</p>
+            </div>
+
+            <button type="submit" class="reservation-submit">
+                Confirmer mon rendez-vous
+            </button>
+
+            <p class="demo-notice">
+                Connectez-vous à votre compte pour réserver.
+            </p>
+
+        </form>
+
+    </section>
+</main>
+
+<footer class="footer">
+    <p>© 2026 Nails by Camille — Tous droits réservés</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js" defer></script>
+<script src="script.js" defer></script>
+
+</body>
+</html>

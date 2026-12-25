@@ -1,0 +1,123 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galerie | Nails by Camille</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header class="header">
+        <a href="index.html" class="logo">
+            <img src="assets/images/logo.png" alt="Nails by Camille">
+        </a>
+
+        <nav class="navigation">
+            <a href="index.html">Accueil</a>
+            <a href="prestations.html">Prestations</a>
+            <a href="galerie.html" class="active">Galerie</a>
+            <a href="apropos.html">À propos</a>
+            <a href="mes-rendez-vous.html" id="appointmentsLink">Mes rendez-vous</a>
+        </nav>
+        <a href="reserver.html" class="header-button">
+            Prendre rendez-vous
+        </a>
+    </header>
+
+    <main>
+
+        <section class="page-heading">
+            <p class="section-label">L'UNIVERS DE CAMILLE</p>
+            <h1>La galerie</h1>
+            <p>
+                Découvrez quelques créations et laissez-vous
+                inspirer pour votre prochain rendez-vous.
+            </p>
+        </section>
+
+        <section class="gallery-page">
+
+            <div class="gallery-intro">
+                <p>CHAQUE DÉTAIL COMPTE</p>
+                <h2>Des créations uniques</h2>
+            </div>
+
+            <div class="gallery-grid">
+
+                <button class="gallery-photo" data-index="0" aria-label="Agrandir la photo 1">
+                    <img src="assets/images/hero.jpg" alt="Manucure élégante">
+                </button>
+
+                <button class="gallery-photo" data-index="1" aria-label="Agrandir la photo 2">
+                    <img src="assets/images/galerie 4.jpeg" alt="Création de manucure">
+                </button>
+
+                <button class="gallery-photo" data-index="2" aria-label="Agrandir la photo 3">
+                    <img src="assets/images/galerie2.jpg" alt="Création de manucure">
+                </button>
+
+                <button class="gallery-photo" data-index="3" aria-label="Agrandir la photo 4">
+                    <img src="assets/images/galerie3.jpg" alt="Création de manucure">
+                </button>
+
+            </div>
+            
+
+        </section>
+
+        <section class="booking-preview">
+            <p class="section-label">À VOUS DE CHOISIR</p>
+            <h2>Envie de votre prochaine manucure ?</h2>
+            <p>Choisissez votre prestation et réservez votre moment.</p>
+            <a href="reserver.html" class="hero-button">
+                Prendre rendez-vous
+            </a>
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <div class="footer-logo">Nails by Camille</div>
+        <p>La beauté au bout des doigts.</p>
+
+        <div class="footer-links">
+            <a href="index.html">Accueil</a>
+            <a href="prestations.html">Prestations</a>
+            <a href="galerie.html">Galerie</a>
+            <a href="apropos.html">À propos</a>
+            <a href="reserver.html">Réserver</a>
+        </div>
+
+        <p class="copyright">© 2026 Nails by Camille</p>
+    </footer>
+
+    <!-- AGRANDISSEMENT DES PHOTOS -->
+    <div class="lightbox" id="lightbox" aria-hidden="true">
+
+        <button class="lightbox-close" id="lightboxClose" aria-label="Fermer">
+            ×
+        </button>
+
+        <button class="lightbox-arrow previous" id="lightboxPrevious" aria-label="Photo précédente">
+            ‹
+        </button>
+
+        <img id="lightboxImage" src="" alt="Photo agrandie">
+
+        <button class="lightbox-arrow next" id="lightboxNext" aria-label="Photo suivante">
+            ›
+        </button>
+
+        <p id="lightboxCounter"></p>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase.js"></script>
+    <script src="script.js"></script>
+
+</body>
+</html>

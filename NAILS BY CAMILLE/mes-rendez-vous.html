@@ -1,0 +1,403 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mes rendez-vous | Nails by Camille</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .my-bookings {
+            min-height: 75vh;
+            padding: 55px 20px;
+            background: var(--cream, #f8f5f0);
+        }
+
+        .my-bookings-container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        .my-bookings h1 {
+            color: #5b5047;
+            font-family: Georgia, serif;
+            font-weight: normal;
+        }
+
+        .my-bookings-intro {
+            color: #887d72;
+            margin-bottom: 30px;
+        }
+
+        .my-booking-list {
+            display: grid;
+            gap: 16px;
+        }
+
+        .my-booking {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 5px 20px rgba(0,0,0,.04);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .my-booking h2 {
+            color: #62574d;
+            font-size: 19px;
+            margin-top: 0;
+        }
+
+        .my-booking p {
+            color: #887d72;
+            line-height: 1.5;
+            margin: 7px 0;
+        }
+
+        .my-booking-status {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .my-status-confirmed {
+            background: #e8f3e9;
+            color: #356b43;
+        }
+
+        .my-status-cancelled {
+            background: #f8e9e7;
+            color: #a34238;
+        }
+
+        .my-cancel-button {
+            padding: 11px 15px;
+            border: 1px solid #c58e83;
+            border-radius: 7px;
+            background: white;
+            color: #a34238;
+            cursor: pointer;
+        }
+
+        .my-cancel-button:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+
+        .my-cancellation-reason {
+            width: 100%;
+            padding: 12px 15px;
+            background: #faf5f2;
+            border-left: 3px solid #c58e83;
+            border-radius: 5px;
+        }
+
+        .my-empty {
+            padding: 25px;
+            background: white;
+            border-radius: 12px;
+            color: #887d72;
+            text-align: center;
+        }
+
+        #myBookingsMessage {
+            color: #887d72;
+            margin-bottom: 20px;
+        }
+
+        .my-bookings-link {
+            display: inline-block;
+            margin-top: 30px;
+            color: #967b62;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <a href="index.html" class="logo">
+        <img src="assets/images/logo.png" alt="Nails by Camille">
+    </a>
+
+    <nav class="navigation">
+        <a href="index.html">Accueil</a>
+        <a href="prestations.html">Prestations</a>
+        <a href="galerie.html">Galerie</a>
+        <a href="apropos.html">À propos</a>
+        <a href="mes-rendez-vous.html">Mes rendez-vous</a>
+    </nav>
+    <a href="reserver.html" class="header-button">Prendre rendez-vous</a>
+</header>
+
+<main class="my-bookings">
+    <div class="my-bookings-container">
+
+        <h1>Mes rendez-vous</h1>
+
+        <p class="my-bookings-intro">
+            Retrouvez vos rendez-vous et gérez vos réservations.
+        </p>
+
+        <p id="myBookingsMessage">Chargement de vos rendez-vous...</p>
+
+        <div id="myBookingList" class="my-booking-list"></div>
+
+        <a href="reserver.html" class="my-bookings-link">
+            ← Reserver
+        </a>
+
+    </div>
+</main>
+
+<footer class="footer">
+    <p>© 2026 Nails by Camille — Tous droits réservés</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+
+    const db = window.supabaseClient;
+    const message = document.getElementById("myBookingsMessage");
+    const list = document.getElementById("myBookingList");
+
+    if (!db) {
+        message.textContent = "Impossible de charger Supabase.";
+        return;
+    }
+
+    const { data: userData, error: userError } =
+        await db.auth.getUser();
+
+    const user = userData?.user;
+
+    if (userError || !user) {
+        window.location.href = "connexion.html";
+        return;
+    }
+
+    function formatDate(dateString) {
+        const [year, month, day] = dateString.split("-");
+
+        return new Date(
+            Number(year),
+            Number(month) - 1,
+            Number(day)
+        ).toLocaleDateString("fr-FR", {
+            weekday: "long",
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        });
+    }
+
+    function canCancel(reservation) {
+        const [year, month, day] =
+            reservation.appointment_date.split("-").map(Number);
+
+        const [hours, minutes] =
+            String(reservation.start_time).slice(0, 5).split(":").map(Number);
+
+        const appointment = new Date(
+            year,
+            month - 1,
+            day,
+            hours,
+            minutes
+        );
+
+        return appointment.getTime() - Date.now() > 24 * 60 * 60 * 1000;
+    }
+
+    function renderBookings(bookings) {
+        list.innerHTML = "";
+
+        if (bookings.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "my-empty";
+            empty.textContent = "Vous n'avez encore aucun rendez-vous.";
+            list.appendChild(empty);
+            return;
+        }
+
+        bookings.forEach(booking => {
+
+            const card = document.createElement("article");
+            card.className = "my-booking";
+
+            const info = document.createElement("div");
+
+            const title = document.createElement("h2");
+            title.textContent = booking.service_name;
+
+            const date = document.createElement("p");
+            date.textContent =
+                "Date : " + formatDate(booking.appointment_date);
+
+            const time = document.createElement("p");
+            time.textContent =
+                "Heure : " + String(booking.start_time).slice(0, 5);
+
+            const duration = document.createElement("p");
+            duration.textContent =
+                "Durée : " + booking.duration_minutes + " minutes";
+
+            const price = document.createElement("p");
+            price.textContent =
+                "Prix : " + Number(booking.price).toFixed(2) + " €";
+
+            const status = document.createElement("span");
+            status.className =
+                "my-booking-status " +
+                (booking.status === "confirmed"
+                    ? "my-status-confirmed"
+                    : "my-status-cancelled");
+
+            status.textContent =
+                booking.status === "confirmed" ? "Confirmé" : "Annulé";
+
+            info.append(title, date, time, duration, price, status);
+            card.appendChild(info);
+
+            // Afficher le motif si le rendez-vous est annulé
+            if (
+                booking.status === "cancelled" &&
+                booking.cancellation_reason
+            ) {
+                const reason = document.createElement("p");
+                reason.className = "my-cancellation-reason";
+                reason.textContent =
+                    "Motif de l'annulation : " +
+                    booking.cancellation_reason;
+
+                card.appendChild(reason);
+            }
+
+            if (booking.status === "confirmed") {
+
+                if (canCancel(booking)) {
+
+                    const cancelButton = document.createElement("button");
+                    cancelButton.className = "my-cancel-button";
+                    cancelButton.textContent = "Annuler mon rendez-vous";
+
+                    cancelButton.addEventListener("click", async () => {
+
+                        const reason = prompt(
+                            "Pourquoi souhaitez-vous annuler ce rendez-vous ?"
+                        );
+
+                        if (reason === null) return;
+
+                        if (!reason.trim()) {
+                            alert("Merci d'indiquer un motif d'annulation.");
+                            return;
+                        }
+
+                        if (!confirm(
+                            "Confirmer l'annulation de ce rendez-vous ?"
+                        )) {
+                            return;
+                        }
+
+                        cancelButton.disabled = true;
+                        cancelButton.textContent = "Annulation...";
+
+                        const { data, error } = await db.rpc(
+                            "cancel_reservation",
+                            {
+                                p_reservation_id: booking.id,
+                                p_cancellation_reason: reason.trim()
+                            }
+                        );
+
+                        if (error || data !== true) {
+                            console.error(error);
+
+                            alert(
+                                "Impossible d'annuler ce rendez-vous : " +
+                                (error?.message || "Vérifiez le délai d'annulation.")
+                            );
+
+                            cancelButton.disabled = false;
+                            cancelButton.textContent =
+                                "Annuler mon rendez-vous";
+                            return;
+                        }
+
+                        await loadMyBookings();
+                    });
+
+                    card.appendChild(cancelButton);
+
+                } else {
+
+                    const warning = document.createElement("p");
+                    warning.textContent =
+                        "L'annulation n'est plus possible moins de 24 heures avant le rendez-vous.";
+
+                    card.appendChild(warning);
+                }
+            }
+
+            list.appendChild(card);
+        });
+    }
+
+    async function loadMyBookings() {
+
+        message.textContent = "Chargement de vos rendez-vous...";
+        list.innerHTML = "";
+
+        const { data, error } = await db
+            .from("reservations")
+            .select(`
+                id,
+                customer_id,
+                service_name,
+                price,
+                appointment_date,
+                start_time,
+                duration_minutes,
+                status,
+                cancellation_reason
+            `)
+            .eq("customer_id", user.id)
+            .order("appointment_date", { ascending: false })
+            .order("start_time", { ascending: false });
+
+        if (error) {
+            console.error(error);
+            message.textContent =
+                "Impossible de récupérer vos rendez-vous.";
+            return;
+        }
+
+        const bookings = data || [];
+
+        message.textContent =
+            bookings.length +
+            (bookings.length > 1
+                ? " rendez-vous trouvé(s)."
+                : " rendez-vous trouvé.");
+
+        renderBookings(bookings);
+    }
+
+    await loadMyBookings();
+
+});
+</script>
+
+</body>
+</html>

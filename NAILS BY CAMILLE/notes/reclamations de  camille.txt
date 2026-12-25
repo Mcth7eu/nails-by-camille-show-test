@@ -1,0 +1,8 @@
+reclamation de  camille
+- Pouvoir liberer des creneaux (par le Dashboard)
+- Mettre ses photos de cons degueulasses /  ignobles
+-  Pouvoir changer la durée des presta
+-  Dans la reservations > dans les infos en + > rajouter une option ou l'on peut rajouter une piece jointe / images
+- regler le problemme auquel les photos importés sont pas ajoutés dans la galerie, pour jsp quel raisons
+- regler  le fait que l'on peut pas prendre des rdv quand on veut dans la journée, genre on peut pas prendre a 10h
+- dans l'agenda que toute  les cases utilisés par le rdv en cours de prises deviennent marrons 
